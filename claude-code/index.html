@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurer Claude Code</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* VOICE work: a plain reference sheet, read in seconds
+   IDEA a printed cheat sheet: one comparison table, then one compact block per file
+   PICTURE the comparison table answering "quand est-ce chargé, est-ce garanti"
+   COLOUR white, near-black ink, one sober blue, red only for "garanti"
+   TYPE Inter throughout, JetBrains Mono for code
+   LAYOUT table full width, then blocks: facts left, code right; stacked under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#111418,#e8eaed);--mute:light-dark(#5b6470,#9aa3ad);--line:light-dark(#e3e6ea,#2a2f36);--soft:light-dark(#f5f7f9,#1a1e23);--blue:light-dark(#1f5fd1,#7aa7ff);--red:light-dark(#c62828,#ff7b72);--code:#0f1216;--codeink:#e6e8eb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+code{font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:32px 0 20px}
+h1{font-size:clamp(28px,4vw,36px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+.lead{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.tbl{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-weight:600;font-size:13px;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+td a{color:var(--blue);font-weight:600;text-decoration:none}
+td a:hover{text-decoration:underline}
+td code{font-size:12.5px;white-space:nowrap}
+.y{color:var(--red);font-weight:600}
+.key{margin:14px 0 0;font-size:14px;padding:10px 14px;border-left:3px solid var(--red);background:var(--soft)}
+@media(max-width:700px){table{font-size:13px}th,td{padding:7px 8px}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 8px;display:flex;gap:10px}.stack td::before{content:attr(data-l);flex:0 0 7.5em;color:var(--mute);font-size:12px}}
+</style>
+<header class="wrap">
+  <h1>Configurer Claude Code</h1>
+  <p class="lead">Neuf mécanismes. Ce qui compte : quand chacun est chargé, et s'il est garanti ou seulement suivi par Claude.</p>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Mécanisme</th><th>Emplacement (projet)</th><th>Chargé / exécuté</th><th>Garanti</th><th>Sert à</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Mécanisme"><a href="#claude-md">CLAUDE.md</a></td><td data-l="Emplacement"><code>./CLAUDE.md</code></td><td data-l="Chargé">Toujours, au démarrage</td><td data-l="Garanti">Non</td><td data-l="Sert à">Contexte et conventions du projet</td></tr>
+      <tr><td data-l="Mécanisme"><a href="#rules">Rules</a></td><td data-l="Emplacement"><code>.claude/rules/</code></td><td data-l="Chargé">Toujours, ou quand un fichier correspond à <code>paths</code></td><td data-l="Garanti">Non</td><td data-l="Sert à">Conventions par type de fichier</td></tr>
+      <tr><td data-l="Mécanisme"><a href="#skills">Skills</a></td><td data-l="Emplacement"><code>.claude/skills/</code></td><td data-l="Chargé">Si Claude le juge utile, ou <code>/nom</code></td><td data-l="Garanti">Non</td><td data-l="Sert à">Procédures ponctuelles</td></tr>
+      <tr><td data-l="Mécanisme"><a href="#agents">Sous-agents</a></td><td data-l="Emplacement"><code>.claude/agents/</code></td><td data-l="Chargé">Si Claude délègue, ou à ta demande</td><td data-l="Garanti">Non</td><td data-l="Sert à">Tâches isolées, contexte séparé</td></tr>
+      <tr><td data-l="Mécanisme"><a href="#hooks">Hooks</a></td><td data-l="Emplacement"><code>.claude/settings.json</code></td><td data-l="Chargé">À chaque événement ciblé</td><td data-l="Garanti" class="y">Oui</td><td data-l="Sert à">Automatiser, bloquer</td></tr>
+      <tr><td data-l="Mécanisme"><a href="#settings">Permissions</a></td><td data-l="Emplacement"><code>.claude/settings.json</code></td><td data-l="Chargé">À chaque appel d'outil</td><td data-l="Garanti" class="y">Oui</td><td data-l="Sert à">Autoriser, interdire</td></tr>
+      <tr><td data-l="Mécanisme"><a href="#mcp">MCP</a></td><td data-l="Emplacement"><code>.mcp.json</code></td><td data-l="Chargé">Au démarrage (outils dispo)</td><td data-l="Garanti">—</td><td data-l="Sert à">Brancher des outils externes</td></tr>
+      <tr><td data-l="Mécanisme"><a href="#styles">Output styles</a></td><td data-l="Emplacement"><code>.claude/output-styles/</code></td><td data-l="Chargé">Toujours, une fois activé</td><td data-l="Garanti">Non</td><td data-l="Sert à">Ton et format des réponses</td></tr>
+      <tr><td data-l="Mécanisme"><a href="#plugins">Plugins</a></td><td data-l="Emplacement"><code>.claude-plugin/</code></td><td data-l="Chargé">Une fois installé</td><td data-l="Garanti">—</td><td data-l="Sert à">Tout regrouper et partager</td></tr>
+    </tbody>
+  </table></div>
+  <p class="key"><b>Règle simple :</b> ce qui doit arriver à coup sûr va dans un hook ou une permission. Tout le reste est une consigne que Claude essaie de suivre.</p>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;color:var(--mute);text-decoration:none;font-size:13px;font-weight:500;padding:12px 10px}
+nav a:hover,nav a:focus-visible{color:var(--ink);outline:none}
+.sec{padding:28px 0;border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
+.head h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.tag.t4{color:var(--red);border-color:currentColor;background:transparent}
+.paths{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.paths code{color:var(--mute);font-size:12px}
+.paths code+code::before{content:"· ";color:var(--line)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 14px;margin:0}
+dt{font-size:12px;font-weight:600;color:var(--mute);padding-top:2px}
+dd{margin:0}
+dd ul{margin:0;padding-left:18px}dd li{margin:1px 0}
+dd code{background:var(--soft);padding:1px 4px;border-radius:3px}
+.code{background:var(--code);color:var(--codeink);border-radius:8px;overflow:hidden}
+.code .bar{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 12px;border-bottom:1px solid #262b31;font:12px "JetBrains Mono",monospace;color:#9aa3ad}
+.code button{font:500 12px Inter,sans-serif;background:transparent;color:#e6e8eb;border:1px solid #2f353c;border-radius:5px;padding:6px 10px;cursor:pointer;min-height:32px}
+.code button:hover,.code button:focus-visible{border-color:#7aa7ff;outline:none}
+.code pre{margin:0;padding:12px 14px;overflow-x:auto}
+.code pre code{white-space:pre;overflow-wrap:normal;color:inherit;font-size:12.5px;background:none;padding:0}
+.right{display:flex;flex-direction:column;gap:10px}
+.c{color:#8b949e}.k{color:#7aa7ff}.s{color:#a5d6a7}
+@media(max-width:900px){.body{grid-template-columns:minmax(0,1fr)}.paths{margin-left:0;width:100%}}
+@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}}
+footer{padding:20px 0 40px;color:var(--mute);font-size:13px}
+footer a{color:var(--blue)}
+</style>
+<nav><div class="wrap">
+  <a href="#perso">~/.claude/</a><a href="#claude-md">CLAUDE.md</a><a href="#rules">Rules</a><a href="#skills">Skills</a><a href="#agents">Sous-agents</a><a href="#hooks">Hooks</a><a href="#settings">Permissions</a><a href="#mcp">MCP</a><a href="#styles">Output styles</a><a href="#plugins">Plugins</a>
+</div></nav>
+<main class="wrap">
+<section class="sec" id="perso">
+  <div class="head"><h2>Organisation perso type</h2><span class="tag">Tous les projets</span><div class="paths"><code>~/.claude/</code></div></div>
+  <div class="body">
+    <dl>
+      <dt>Rôle</dt><dd>Ta configuration personnelle, appliquée à tous tes projets sur cette machine. Les fichiers d'un projet (<code>./.claude/</code>) s'y ajoutent.</dd>
+      <dt>Principe</dt><dd><ul><li>Toujours vrai et court → <code>CLAUDE.md</code></li><li>Thématique ou lié à un type de fichier → <code>rules/</code></li><li>Procédure en plusieurs étapes → <code>skills/</code></li><li>Tâche isolée à déléguer → <code>agents/</code></li><li>Doit arriver à coup sûr → hooks dans <code>settings.json</code></li></ul></dd>
+      <dt>Attention</dt><dd><code>knowledge/</code> n'est pas lu automatiquement. Pour qu'un fichier serve, importe-le depuis <code>CLAUDE.md</code> (<code>@~/.claude/knowledge/stack.md</code>, chargé à chaque session) ou cite-le dans une skill pour qu'elle le lise au besoin.</dd>
+    </dl>
+    <div class="code"><div class="bar"><span>~/.claude/</span><button type="button">Copier</button></div><pre><code>~/.claude/
+├── CLAUDE.md                 <span class="c"># Règles perso pour tous les projets (&lt; 200 lignes)</span>
+├── settings.json             <span class="c"># Permissions, hooks, variables d'environnement, modèle</span>
+├── rules/                    <span class="c"># Règles modulaires, chargées dans tous les projets</span>
+│   ├── langue-et-style.md    <span class="c"># « réponds en français », concision…</span>
+│   ├── git.md                <span class="c"># conventions de commit, branches</span>
+│   ├── securite.md
+│   └── python/
+│       └── uv.md             <span class="c"># avec frontmatter `paths: ["**/*.py"]`</span>
+├── skills/                   <span class="c"># Procédures en plusieurs étapes, chargées à la demande</span>
+│   ├── init-python-uv/
+│   │   ├── SKILL.md
+│   │   └── scripts/
+│   ├── react-component-audit/
+│   │   └── SKILL.md
+│   └── release/
+│       ├── SKILL.md
+│       └── templates/
+├── agents/                   <span class="c"># Sous-agents spécialisés (1 fichier .md par agent)</span>
+│   ├── code-reviewer.md
+│   ├── test-writer.md
+│   └── doc-writer.md
+└── knowledge/                <span class="c"># Ta base de connaissance (ce n'est pas un dossier lu par Claude Code)</span>
+    ├── stack.md
+    ├── patterns-architecture.md
+    └── decisions/</code></pre></div>
+  </div>
+</section>
+<section class="sec" id="claude-md">
+  <div class="head"><h2>CLAUDE.md</h2><span class="tag t1">Toujours lu</span><div class="paths"><code>./CLAUDE.md</code><code>./.claude/CLAUDE.md</code><code>~/.claude/CLAUDE.md</code><code>./CLAUDE.local.md</code></div></div>
+  <div class="body">
+    <dl>
+      <dt>Rôle</dt><dd>La mémoire du projet : ce que tu devrais sinon réexpliquer à chaque session. Claude Code lit aussi <code>AGENTS.md</code> s'il n'y a pas de CLAUDE.md.</dd>
+      <dt>Exemple</dt><dd>Claude oublie que le projet utilise pnpm et lance <code>npm install</code>. Tu l'écris une fois dans CLAUDE.md, et il ne refait plus l'erreur.</dd>
+      <dt>Utiliser pour</dt><dd><ul><li>Commandes de build et de test, structure du projet, conventions valables partout.</li><li>Une erreur que Claude fait pour la deuxième fois.</li><li><code>CLAUDE.local.md</code> pour tes notes perso sur ce projet (à mettre dans <code>.gitignore</code>).</li></ul></dd>
+      <dt>Attention</dt><dd>À éviter : plus de 200 lignes, procédures longues, règles qui ne concernent qu'une partie du code. Pour ça : rules ou skills.</dd>
+    </dl>
+    <div class="code"><div class="bar"><span>CLAUDE.md</span><button type="button">Copier</button></div><pre><code><span class="k"># Projet Boutique</span>
+
+<span class="k">## Commandes</span>
+- Installer : `pnpm install`
+- Tests : `pnpm test` (avant chaque commit)
+- Lint : `pnpm lint`
+
+<span class="k">## Conventions</span>
+- TypeScript strict, pas de `any`
+- Le code API est dans `src/api/handlers/`
+- Indentation : 2 espaces
+
+<span class="c">&lt;!-- commentaire invisible pour Claude --&gt;</span>
+Vue d'ensemble : @README.md</code></pre></div>
+
+  </div>
+</section>
+<section class="sec" id="rules">
+  <div class="head"><h2>Rules</h2><span class="tag t2">Toujours lu, ou selon les fichiers</span><div class="paths"><code>.claude/rules/*.md</code><code>~/.claude/rules/*.md</code></div></div>
+  <div class="body">
+    <dl>
+      <dt>Rôle</dt><dd>Un CLAUDE.md découpé en fichiers thématiques. Sans <code>paths</code>, une règle est lue à chaque session. Avec <code>paths</code>, elle n'est chargée que quand Claude lit ou modifie un fichier qui correspond.</dd>
+      <dt>Exemple</dt><dd>Tes conventions React n'entrent dans le contexte que lorsque Claude ouvre un <code>.tsx</code>. Sur un script Python, elles ne prennent pas de place.</dd>
+      <dt>Utiliser pour</dt><dd><ul><li>Conventions propres à un langage, un dossier ou un type de fichier.</li><li>Un CLAUDE.md devenu trop long, à découper par sujet.</li><li><code>~/.claude/rules/</code> pour tes préférences sur tous tes projets.</li></ul></dd>
+      <dt>Attention</dt><dd>Seul le champ <code>paths</code> est lu. Si le YAML est invalide, la règle est chargée tout le temps.</dd>
+    </dl>
+    <div class="code"><div class="bar"><span>.claude/rules/react.md</span><button type="button">Copier</button></div><pre><code><span class="c">---</span>
+<span class="k">paths:</span>
+  - <span class="s">"src/**/*.{ts,tsx}"</span>
+<span class="c">---</span>
+
+<span class="k"># Conventions React</span>
+
+- Composants fonctionnels uniquement
+- Props typées avec une interface, pas de `any`
+- Un composant par fichier, nom en PascalCase
+- État serveur avec React Query, pas de fetch dans useEffect</code></pre></div>
+
+  </div>
+</section>
+<section class="sec" id="skills">
+  <div class="head"><h2>Skills</h2><span class="tag t3">Choisi par Claude</span><div class="paths"><code>.claude/skills/&lt;nom&gt;/SKILL.md</code><code>~/.claude/skills/&lt;nom&gt;/SKILL.md</code></div></div>
+  <div class="body">
+    <dl>
+      <dt>Rôle</dt><dd>Une procédure chargée à la demande. Claude voit toujours la <code>description</code>, mais ne lit le reste que s'il juge la skill utile ou si tu tapes <code>/nom</code>. Le dossier peut contenir des scripts et des fichiers de référence.</dd>
+      <dt>Exemple</dt><dd>« Prépare le commit » : Claude charge la skill, lit le diff injecté, résume les changements et signale les risques.</dd>
+      <dt>Utiliser pour</dt><dd><ul><li>Une tâche en plusieurs étapes que tu répètes de temps en temps (release, audit, migration).</li><li>Un guide long qui ne doit pas encombrer chaque session.</li><li><code>disable-model-invocation: true</code> si elle ne doit se lancer qu'avec <code>/nom</code>.</li></ul></dd>
+      <dt>Attention</dt><dd>À éviter pour des règles qui doivent s'appliquer à chaque fois : Claude peut ne pas la déclencher.</dd>
+    </dl>
+    <div class="code"><div class="bar"><span>.claude/skills/commit/SKILL.md</span><button type="button">Copier</button></div><pre><code><span class="c">---</span>
+<span class="k">name:</span> commit
+<span class="k">description:</span> Résume les changements non commités et propose
+  un message de commit. À utiliser quand l'utilisateur demande
+  ce qui a changé ou veut committer.
+<span class="k">allowed-tools:</span> Bash(git diff *)
+<span class="c">---</span>
+
+<span class="k">## Changements actuels</span>
+!`git diff HEAD`
+
+<span class="k">## Instructions</span>
+1. Résume les changements en 2 ou 3 puces.
+2. Liste les risques éventuels.
+3. Propose un message au format Conventional Commits.</code></pre></div>
+
+  </div>
+</section>
+<section class="sec" id="agents">
+  <div class="head"><h2>Sous-agents</h2><span class="tag t3">Choisi par Claude</span><div class="paths"><code>.claude/agents/*.md</code><code>~/.claude/agents/*.md</code></div></div>
+  <div class="body">
+    <dl>
+      <dt>Rôle</dt><dd>Un assistant spécialisé qui travaille dans son propre contexte, avec ses instructions, ses outils et son modèle. Il fait le travail à part et ne renvoie qu'un résumé. Seuls <code>name</code> et <code>description</code> sont obligatoires.</dd>
+      <dt>Exemple</dt><dd>Un relecteur en lecture seule sur Sonnet : Claude lui confie la revue, il parcourt vingt fichiers, et seul son verdict revient dans ta conversation.</dd>
+      <dt>Utiliser pour</dt><dd><ul><li>Tâche annexe très verbeuse (tests, logs, recherche dans le code) qui saturerait la conversation.</li><li>Limiter les outils ou les droits d'un travail précis.</li><li>Envoyer une tâche simple vers un modèle plus rapide et moins cher.</li><li>Appel direct : « utilise l'agent code-reviewer pour… ».</li></ul></dd>
+      <dt>Attention</dt><dd>À éviter pour les petits changements ou les échanges rapprochés : l'agent démarre sans le contexte de la conversation.</dd>
+    </dl>
+    <div class="code"><div class="bar"><span>.claude/agents/code-reviewer.md</span><button type="button">Copier</button></div><pre><code><span class="c">---</span>
+<span class="k">name:</span> code-reviewer
+<span class="k">description:</span> Relit le code modifié (qualité, sécurité,
+  bonnes pratiques). À utiliser après chaque modification
+  importante.
+<span class="k">tools:</span> Read, Glob, Grep
+<span class="k">model:</span> sonnet
+<span class="c">---</span>
+
+Tu es un relecteur de code. Analyse les fichiers modifiés et
+donne des retours précis et actionnables, classés par gravité.
+Ne modifie aucun fichier.</code></pre></div>
+
+  </div>
+</section>
+<section class="sec" id="hooks">
+  <div class="head"><h2>Hooks</h2><span class="tag t4">Garanti</span><div class="paths"><code>.claude/settings.json</code><code>.claude/settings.local.json</code><code>~/.claude/settings.json</code></div></div>
+  <div class="body">
+    <dl>
+      <dt>Rôle</dt><dd>Une commande shell que le programme lance à un moment précis : avant ou après un outil, au démarrage, quand Claude a fini… Claude ne peut pas l'éviter. Un <code>PreToolUse</code> qui sort avec le code 2 bloque l'action.</dd>
+      <dt>Exemple</dt><dd>Après chaque modification de fichier, Prettier reformate le fichier. Pas besoin de le demander : ça se fait à chaque fois.</dd>
+      <dt>Utiliser pour</dt><dd><ul><li>Ce qui doit arriver à coup sûr : formatage, lint, notification, journal.</li><li>Bloquer une action : modifier <code>.env</code>, une commande dangereuse.</li><li>Événements courants : <code>SessionStart</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, <code>Stop</code>, <code>Notification</code>.</li></ul></dd>
+      <dt>Attention</dt><dd>Vérifier avec <code>/hooks</code>. L'exemple utilise <code>jq</code>, qui doit être installé.</dd>
+    </dl>
+    <div class="code"><div class="bar"><span>.claude/settings.json</span><button type="button">Copier</button></div><pre><code>{
+  <span class="k">"hooks"</span>: {
+    <span class="k">"PostToolUse"</span>: [
+      {
+        <span class="k">"matcher"</span>: <span class="s">"Edit|Write"</span>,
+        <span class="k">"hooks"</span>: [
+          {
+            <span class="k">"type"</span>: <span class="s">"command"</span>,
+            <span class="k">"command"</span>: <span class="s">"f=$(jq -r '.tool_input.file_path') &amp;&amp; npx prettier --write --ignore-unknown \"$f\""</span>
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+
+  </div>
+</section>
+<section class="sec" id="settings">
+  <div class="head"><h2>Settings et permissions</h2><span class="tag t4">Garanti</span><div class="paths"><code>.claude/settings.json</code><code>.claude/settings.local.json</code><code>~/.claude/settings.json</code></div></div>
+  <div class="body">
+    <dl>
+      <dt>Rôle</dt><dd>La configuration technique, appliquée par le programme : outils autorisés ou interdits, hooks, modèle, style de sortie… <code>settings.json</code> se partage avec l'équipe, <code>settings.local.json</code> reste sur ta machine.</dd>
+      <dt>Exemple</dt><dd>Claude peut lancer les tests sans te demander à chaque fois, mais il lui est impossible de lire le fichier <code>.env</code>.</dd>
+      <dt>Utiliser pour</dt><dd><ul><li>Arrêter de valider toujours les mêmes commandes.</li><li>Interdire l'accès à des fichiers ou des commandes sensibles.</li><li>Fixer un réglage par défaut pour toute l'équipe.</li></ul></dd>
+      <dt>Attention</dt><dd>Une interdiction écrite dans CLAUDE.md peut être ignorée. Ici, elle s'applique toujours.</dd>
+    </dl>
+    <div class="code"><div class="bar"><span>.claude/settings.json</span><button type="button">Copier</button></div><pre><code>{
+  <span class="k">"permissions"</span>: {
+    <span class="k">"allow"</span>: [
+      <span class="s">"Bash(pnpm test *)"</span>,
+      <span class="s">"Bash(pnpm lint *)"</span>
+    ],
+    <span class="k">"deny"</span>: [
+      <span class="s">"Read(./.env)"</span>,
+      <span class="s">"Bash(git push *)"</span>
+    ]
+  }
+}</code></pre></div>
+
+  </div>
+</section>
+<section class="sec" id="mcp">
+  <div class="head"><h2>MCP</h2><span class="tag t5">Capacités</span><div class="paths"><code>.mcp.json</code><code>~/.claude.json</code></div></div>
+  <div class="body">
+    <dl>
+      <dt>Rôle</dt><dd>Brancher des outils externes : base de données, GitHub, Figma, Sentry… Chaque serveur MCP donne à Claude de nouveaux outils qu'il peut appeler. <code>.mcp.json</code> à la racine se partage avec le projet.</dd>
+      <dt>Exemple</dt><dd>Avec un serveur Postgres branché, Claude interroge directement la base pour vérifier un schéma au lieu de te demander de copier-coller.</dd>
+      <dt>Utiliser pour</dt><dd><ul><li>Claude doit lire ou agir dans un service hors du code.</li><li>Ajout rapide en ligne de commande : <code>claude mcp add</code>.</li></ul></dd>
+      <dt>Attention</dt><dd>Ce sont des outils, pas des consignes : à combiner avec une skill ou une rule qui explique quand s'en servir.</dd>
+    </dl>
+    <div class="code"><div class="bar"><span>.mcp.json</span><button type="button">Copier</button></div><pre><code>{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"outils-internes"</span>: {
+      <span class="k">"command"</span>: <span class="s">"node"</span>,
+      <span class="k">"args"</span>: [<span class="s">"./tools/mcp-server.js"</span>]
+    },
+    <span class="k">"api-distante"</span>: {
+      <span class="k">"type"</span>: <span class="s">"http"</span>,
+      <span class="k">"url"</span>: <span class="s">"https://exemple.com/mcp"</span>
+    }
+  }
+}</code></pre></div>
+
+  </div>
+</section>
+<section class="sec" id="styles">
+  <div class="head"><h2>Output styles</h2><span class="tag t1">Toujours lu</span><div class="paths"><code>.claude/output-styles/*.md</code><code>~/.claude/output-styles/*.md</code></div></div>
+  <div class="body">
+    <dl>
+      <dt>Rôle</dt><dd>Le ton, la longueur et le format de toutes les réponses de la session. Styles intégrés : Proactive, Concise, Explanatory, Learning. Activation : <code>/output-style &lt;nom&gt;</code>.</dd>
+      <dt>Exemple</dt><dd>Un style qui commence chaque explication par un diagramme, tout en gardant le comportement de développeur de Claude.</dd>
+      <dt>Utiliser pour</dt><dd><ul><li>Changer la façon dont Claude répond, pas ce qu'il sait du projet.</li><li>Donner à Claude un autre rôle (rédacteur, analyste de données).</li><li><code>keep-coding-instructions: true</code> pour garder ses consignes de développeur.</li></ul></dd>
+      <dt>Attention</dt><dd>Ne s'applique pas aux sous-agents. Redémarrer Claude Code après avoir créé ou modifié un style.</dd>
+    </dl>
+    <div class="code"><div class="bar"><span>.claude/output-styles/diagrammes.md</span><button type="button">Copier</button></div><pre><code><span class="c">---</span>
+<span class="k">name:</span> Diagrammes d'abord
+<span class="k">description:</span> Commence chaque explication par un diagramme
+<span class="k">keep-coding-instructions:</span> true
+<span class="c">---</span>
+
+Pour expliquer du code, une architecture ou un flux de
+données, commence par un diagramme Mermaid, puis explique
+en texte.
+
+Utilise `flowchart TD` pour le contrôle et `sequenceDiagram`
+pour les requêtes. Pas plus de 15 nœuds.</code></pre></div>
+
+  </div>
+</section>
+<section class="sec" id="plugins">
+  <div class="head"><h2>Plugins</h2><span class="tag t5">Capacités</span><div class="paths"><code>mon-plugin/.claude-plugin/plugin.json</code></div></div>
+  <div class="body">
+    <dl>
+      <dt>Rôle</dt><dd>Un paquet qui regroupe skills, agents, hooks, serveurs MCP et output styles pour les installer d'un coup avec <code>/plugin</code>. Les skills d'un plugin s'appellent <code>/nom-du-plugin:nom-de-la-skill</code>.</dd>
+      <dt>Exemple</dt><dd>Toute la config React de l'équipe (rule, relecteur, hook Prettier) dans un plugin : chaque développeur l'installe au lieu de recopier les fichiers.</dd>
+      <dt>Utiliser pour</dt><dd><ul><li>Partager une même configuration entre plusieurs projets ou personnes.</li><li>Distribuer des outils à une équipe via une marketplace.</li></ul></dd>
+      <dt>Attention</dt><dd>Pour un seul projet, des fichiers dans <code>.claude/</code> suffisent.</dd>
+    </dl>
+    <div class="right">
+    <div class="code"><div class="bar"><span>Structure</span><button type="button">Copier</button></div><pre><code>react-equipe/
+├── .claude-plugin/
+│   └── plugin.json
+├── skills/
+│   └── composant/SKILL.md
+├── agents/
+│   └── code-reviewer.md
+├── hooks/
+│   └── hooks.json
+└── .mcp.json</code></pre></div>
+    <div class="code"><div class="bar"><span>.claude-plugin/plugin.json</span><button type="button">Copier</button></div><pre><code>{
+  <span class="k">"name"</span>: <span class="s">"react-equipe"</span>,
+  <span class="k">"description"</span>: <span class="s">"Conventions React de l'équipe"</span>,
+  <span class="k">"version"</span>: <span class="s">"1.0.0"</span>
+}</code></pre></div>
+  </div>
+
+  </div>
+</section></main>
+<footer class="wrap">
+  Vérifier ce qui est chargé : <code>/context all</code>, <code>/skills</code>, <code>/hooks</code>, <code>/memory</code>.
+  Doc : <a href="https://code.claude.com/docs/en/memory">mémoire et rules</a> · <a href="https://code.claude.com/docs/en/skills">skills</a> · <a href="https://code.claude.com/docs/en/sub-agents">sous-agents</a> · <a href="https://code.claude.com/docs/en/hooks-guide">hooks</a> · <a href="https://code.claude.com/docs/en/output-styles">output styles</a>
+</footer>
+<script>
+{
+  document.querySelectorAll('.code button').forEach(b=>{
+    b.addEventListener('click',async()=>{
+      const t=b.closest('.code').querySelector('pre').innerText;
+      try{await navigator.clipboard.writeText(t);b.textContent='Copié'}catch(e){b.textContent='Échec'}
+      setTimeout(()=>{b.textContent='Copier'},1500);
+    });
+  });
+}
+</script>
+</body>
+</html>
