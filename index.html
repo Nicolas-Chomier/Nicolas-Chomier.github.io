@@ -4,59 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nico Chr</title>
-<meta name="description" content="Développeur TypeScript, React et Next.js. Projets, veille tech et fiches pratiques.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<meta name="description" content="Nico Chr, développeur TypeScript, React et Next.js. Fiches pratiques, veille tech et projets.">
+<link rel="stylesheet" href="/assets/nc.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#111418,#e8eaed);--mute:light-dark(#5b6470,#9aa3ad);--line:light-dark(#e3e6ea,#2a2f36);--soft:light-dark(#f5f7f9,#1a1e23);--blue:light-dark(#1f5fd1,#7aa7ff)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,18px)}
-header{padding:72px 0 28px}
-h1{font-size:clamp(32px,6vw,44px);font-weight:700;letter-spacing:-.025em;line-height:1.05;margin:0}
-.lead{margin:12px 0 0;color:var(--mute);font-size:17px;max-width:52ch}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.links a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:6px 12px;border:1px solid var(--line);border-radius:6px}
-.links a:hover,.links a:focus-visible{border-color:var(--blue);color:var(--blue);outline:none}
-h2{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:40px 0 12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.card{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:inherit;background:var(--soft);transition:border-color .15s}
-.card:hover,.card:focus-visible{border-color:var(--blue);outline:none}
-.card b{display:block;font-size:16px;margin-bottom:4px}
-.card span{color:var(--mute);font-size:14px}
-.card b::after{content:" →";color:var(--blue)}
-ul.proj{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-ul.proj li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:11px 0;border-bottom:1px solid var(--line)}
-ul.proj a{color:var(--blue);font-weight:600;text-decoration:none}
-ul.proj a:hover{text-decoration:underline}
-ul.proj span{color:var(--mute);font-size:14px}
-footer{padding:48px 0 40px;color:var(--mute);font-size:13px}
+body{margin:0;background:var(--nc-shell);color:var(--nc-ink);font:16px/1.55 var(--nc-sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto}
+.eyebrow{font:500 11px/1.4 var(--nc-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--nc-ink-3);margin:0}
+.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--nc-line);background:var(--nc-paper);transition:border-color .15s,background .15s,color .15s}
+.btn:hover,.btn:focus-visible{border-color:var(--nc-ink-3);outline:none}
+.btn.pri{background:var(--nc-accent);border-color:var(--nc-accent);color:#fff}
+.btn.pri:hover,.btn.pri:focus-visible{background:var(--nc-accent-2);border-color:var(--nc-accent-2)}
+@media (prefers-color-scheme:dark){.btn.pri{color:#06140f}}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--nc-paper);border-bottom:1px solid var(--nc-line)}
+.hero-txt{padding:clamp(40px,7vw,96px) max(4vw,16px) clamp(32px,5vw,56px);display:flex;flex-direction:column;justify-content:center}
+h1{font-size:clamp(38px,5.6vw,68px);line-height:1;letter-spacing:-.04em;font-weight:700;margin:18px 0 0}
+h1 em{font-style:normal;color:var(--nc-accent)}
+.lead{font-size:clamp(16px,1.6vw,18px);color:var(--nc-ink-2);max-width:46ch;margin:22px 0 0}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(32px,5vw,56px);border-top:1px solid var(--nc-line)}
+.stats div{padding:16px 12px 0 0}
+.stats b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.stats span{font:500 10px/1.4 var(--nc-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--nc-ink-3)}
+.hero-art{position:relative;min-height:420px;background:url(assets/halftone.svg) center/cover no-repeat,#7fd8b0;border-left:1px solid var(--nc-line)}
+.hero-art span{position:absolute;right:14px;bottom:16px;writing-mode:vertical-rl;font:500 11px/1 var(--nc-mono);letter-spacing:.1em;color:#0b2e22}
+
+/* Sections */
+section.blk{padding:clamp(40px,6vw,72px) max(4vw,16px) 0}
+.blk-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.03em;line-height:1.15;margin:8px 0 0}
+.blk-head p{color:var(--nc-ink-2);margin:6px 0 0;max-width:56ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--nc-paper);border:1px solid var(--nc-line);border-radius:10px;overflow:hidden}
+.cell{position:relative;display:block;padding:22px 22px 24px;border-right:1px solid var(--nc-line);border-bottom:1px solid var(--nc-line);text-decoration:none;transition:background .15s}
+a.cell:hover,a.cell:focus-visible{background:var(--nc-paper-2);outline:none}
+a.cell:focus-visible{box-shadow:inset 0 0 0 2px var(--nc-accent)}
+.cell h3{display:flex;align-items:baseline;gap:10px;font-size:18px;letter-spacing:-.02em;margin:0}
+.cell h3 small{font:500 11px var(--nc-mono);color:var(--nc-ink-3);letter-spacing:.04em}
+.cell .go{position:absolute;top:22px;right:20px;color:var(--nc-ink-3);transition:color .15s,transform .15s}
+a.cell:hover .go{color:var(--nc-accent);transform:translate(2px,-2px)}
+.cell p{color:var(--nc-ink-2);font-size:14px;margin:8px 0 0}
+.cell ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
+.cell li{display:flex;gap:10px;font-size:14px;color:var(--nc-ink-2)}
+.cell li::before{content:"";flex:none;width:6px;height:6px;margin-top:8px;background:var(--nc-accent)}
+.cell .url{display:inline-block;margin-top:16px;font:500 12px var(--nc-mono);color:var(--nc-accent)}
+.sites{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* On retire la double bordure à droite et en bas de la grille */
+.sites .cell:nth-child(2n),.projs .cell:nth-child(3n){border-right:0}
+.sites .cell:nth-last-child(-n+2),.projs .cell:nth-last-child(-n+3){border-bottom:0}
+
+footer{margin-top:clamp(48px,7vw,88px);padding:22px max(4vw,16px) 32px;border-top:1px solid var(--nc-line);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer .eyebrow a{text-decoration:none;color:var(--nc-ink-2)}
+footer .eyebrow a:hover{color:var(--nc-accent)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero-art{min-height:240px;border-left:0;border-top:1px solid var(--nc-line);order:-1}
+  .projs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .projs .cell:nth-child(3n){border-right:1px solid var(--nc-line)}
+  .projs .cell:nth-child(2n){border-right:0}
+  .projs .cell:nth-last-child(-n+3){border-bottom:1px solid var(--nc-line)}
+  .projs .cell:nth-last-child(-n+1){border-bottom:0}
+}
+@media (max-width:600px){
+  .sites,.projs{grid-template-columns:minmax(0,1fr)}
+  .sites .cell,.projs .cell{border-right:0!important;border-bottom:1px solid var(--nc-line)!important}
+  .sites .cell:last-child,.projs .cell:last-child{border-bottom:0!important}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="wrap">
-  <h1>Nico Chr</h1>
-  <p class="lead">Développeur TypeScript, React et Next.js. Je construis des bibliothèques de composants, des apps Next.js et des outils autour de l'IA.</p>
-  <nav class="links">
-    <a href="https://github.com/Nicolas-Chomier">GitHub</a>
-  </nav>
+<header class="nc-bar">
+  <a class="nc-logo" href="/" aria-label="Nico Chr, accueil"><span class="nc-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>nico chr</a>
+  <span class="nc-sep"></span><span class="nc-here">Accueil</span>
+  <a class="nc-home" href="https://github.com/Nicolas-Chomier">GitHub ↗</a>
 </header>
-<main class="wrap">
-  <h2>Sur ce site</h2>
-  <div class="cards">
-    <a class="card" href="./claude-code/"><b>Configurer Claude Code</b><span>Fiche pratique : CLAUDE.md, rules, skills, hooks, permissions, MCP…</span></a>
-    <a class="card" href="./feeds/"><b>Veille tech</b><span>Flux RSS React, IA, web et actu tech FR, mis à jour automatiquement.</span></a>
+
+<main>
+  <div class="hero">
+    <div class="hero-txt">
+      <p class="eyebrow">Nico Chr · Développeur TypeScript</p>
+      <h1>Des composants, des apps<br><em>et un peu d'IA.</em></h1>
+      <p class="lead">Je construis des bibliothèques de composants React, des applications Next.js et des outils autour des LLM. Ici : mes fiches pratiques et ma veille.</p>
+      <div class="ctas">
+        <a class="btn pri" href="#sites">Voir les sites →</a>
+        <a class="btn" href="#projets">Projets</a>
+      </div>
+      <div class="stats">
+        <div><b>9</b><span>Mécanismes Claude Code</span></div>
+        <div><b>17</b><span>Flux RSS suivis</span></div>
+        <div><b>3 h</b><span>Entre deux mises à jour</span></div>
+      </div>
+    </div>
+    <div class="hero-art" role="img" aria-label="Motif en trame de points vert"><span aria-hidden="true">nicolas-chomier.github.io</span></div>
   </div>
 
-  <h2>Projets</h2>
-  <ul class="proj">
-    <li><a href="https://github.com/Nicolas-Chomier/quark">quark</a><span>Bibliothèque de composants React</span></li>
-    <li><a href="https://github.com/Nicolas-Chomier/AI_RAG">AI_RAG</a><span>RAG avec Next.js</span></li>
-    <li><a href="https://github.com/Nicolas-Chomier/next-core">next-core</a><span>Socle applicatif Next.js</span></li>
-    <li><a href="https://github.com/Nicolas-Chomier/next_Boilerplate">next_Boilerplate</a><span>Boilerplate Next.js 16</span></li>
-    <li><a href="https://github.com/Nicolas-Chomier/next_docker">next_docker</a><span>Next.js avec Docker</span></li>
-  </ul>
+  <div class="wrap">
+    <section class="blk" id="sites">
+      <div class="blk-head">
+        <div><p class="eyebrow">Sites statiques · 02 pages</p><h2>Sur ce site</h2></div>
+        <p>Des pages simples, hébergées sur GitHub Pages et mises à jour automatiquement.</p>
+      </div>
+      <div class="grid sites">
+        <a class="cell" href="./claude-code/">
+          <h3><small>01</small>Configurer Claude Code</h3><span class="go" aria-hidden="true">↗</span>
+          <p>Fiche pratique : quand chaque mécanisme est chargé, et s'il est garanti.</p>
+          <ul><li>CLAUDE.md et rules</li><li>Skills et sous-agents</li><li>Hooks et permissions</li><li>MCP, output styles et plugins</li></ul>
+          <span class="url">/claude-code</span>
+        </a>
+        <a class="cell" href="./feeds/">
+          <h3><small>02</small>Veille tech</h3><span class="go" aria-hidden="true">↗</span>
+          <p>Lecteur RSS généré par osmosfeed, reconstruit toutes les 3 heures.</p>
+          <ul><li>React, Next.js et TypeScript</li><li>IA et LLM</li><li>Web, CSS et front</li><li>Actu tech FR</li></ul>
+          <span class="url">/feeds</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="blk" id="projets">
+      <div class="blk-head">
+        <div><p class="eyebrow">Open source · GitHub</p><h2>Projets</h2></div>
+      </div>
+      <div class="grid projs">
+        <a class="cell" href="https://github.com/Nicolas-Chomier/quark"><h3><small>01</small>quark</h3><span class="go" aria-hidden="true">↗</span><p>Bibliothèque de composants React.</p></a>
+        <a class="cell" href="https://github.com/Nicolas-Chomier/AI_RAG"><h3><small>02</small>AI_RAG</h3><span class="go" aria-hidden="true">↗</span><p>RAG (génération augmentée par recherche) avec Next.js.</p></a>
+        <a class="cell" href="https://github.com/Nicolas-Chomier/next-core"><h3><small>03</small>next-core</h3><span class="go" aria-hidden="true">↗</span><p>Socle applicatif Next.js.</p></a>
+        <a class="cell" href="https://github.com/Nicolas-Chomier/next_Boilerplate"><h3><small>04</small>next_Boilerplate</h3><span class="go" aria-hidden="true">↗</span><p>Boilerplate Next.js 16.</p></a>
+        <a class="cell" href="https://github.com/Nicolas-Chomier/next_docker"><h3><small>05</small>next_docker</h3><span class="go" aria-hidden="true">↗</span><p>Next.js conteneurisé avec Docker.</p></a>
+        <a class="cell" href="https://github.com/Nicolas-Chomier?tab=repositories"><h3><small>06</small>Tous les repos</h3><span class="go" aria-hidden="true">↗</span><p>Le reste de mes projets publics.</p></a>
+      </div>
+    </section>
+  </div>
 </main>
-<footer class="wrap">Site statique hébergé sur GitHub Pages.</footer>
+
+<footer>
+  <p class="eyebrow">© Nico Chr · GitHub Pages</p>
+  <p class="eyebrow"><a href="./claude-code/">Claude Code</a> · <a href="./feeds/">Veille</a> · <a href="https://github.com/Nicolas-Chomier">GitHub</a></p>
+</footer>
 </body>
 </html>
